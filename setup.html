@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HW Dance · 连接这台电脑</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f5f5f7; --text: #1d1d1f; --secondary: #6e6e73; --line: rgba(0,0,0,0.1);
+    --accent: #0066DB; --accent-text: #ffffff; --code-bg: #1d1d1f; --code-text: #f5f5f7; --ok: #1a7f37;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000000; --card: #1c1c1e; --text: #f5f5f7; --secondary: #a1a1a6; --line: rgba(255,255,255,0.14);
+      --accent: #0A84FF; --code-bg: #2c2c2e; --ok: #30d158; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+  header { display: flex; gap: 20px; align-items: center; margin-bottom: 36px; }
+  .tile { width: 64px; height: 64px; border-radius: 15px; flex: none;
+    background: linear-gradient(135deg, #64D2FF, #0A84FF 55%, #0050D8); position: relative; overflow: hidden; }
+  .tile::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: 18%; height: 34%;
+    border-top: 3px solid rgba(255,255,255,0.85); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lead { color: var(--secondary); margin: 0; }
+  .lang { margin-left: auto; align-self: flex-start; font-size: 14px; white-space: nowrap; }
+  .lang a { color: var(--secondary); text-decoration: none; margin-left: 10px; }
+  .lang a.on { color: var(--text); font-weight: 600; }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  ol.steps > li { counter-increment: step; position: relative; padding: 0 0 32px 52px; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+    border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
+    font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 40px; bottom: 8px; width: 1px; background: var(--line); }
+  h2 { font-size: 20px; margin: 2px 0 10px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--secondary); font-size: 15px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 600px) { .choices { grid-template-columns: 1fr; } header { flex-wrap: wrap; } .lang { margin-left: 0; } }
+  .choice { display: block; background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 16px; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice:has(input:checked) { border-color: var(--accent); }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .choice strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .choice span { color: var(--secondary); font-size: 15px; }
+  .command { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 12px;
+    padding: 16px 16px 16px 16px; margin-top: 12px; }
+  .command code { display: block; font: 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; word-break: break-all; padding-right: 92px; }
+  .command button { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; padding: 7px 16px;
+    font: 600 15px/1 inherit; font-family: inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  .command button.copied { background: var(--ok); }
+  kbd { font: 14px ui-monospace, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  section.card { background: var(--card); border-radius: 16px; padding: 20px 22px; margin-top: 20px; }
+  section.card h2 { font-size: 17px; }
+  section.card ul { margin: 0; padding-left: 20px; }
+  section.card li { margin: 4px 0; font-size: 15px; }
+  a { color: var(--accent); }
+  footer { margin-top: 36px; font-size: 14px; color: var(--secondary); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="tile" aria-hidden="true"></div>
+    <div>
+      <h1 data-t="title">把这台电脑连到 HW Dance</h1>
+      <p class="lead" data-t="lead">在这台 Windows 电脑上运行一行命令，约 1 分钟，Mac、iPhone 和 iPad 上的 HW Dance 就能读到它的全部传感器。</p>
+    </div>
+    <nav class="lang" aria-label="Language">
+      <a href="?lang=zh-Hans" data-lang="zh-Hans">简体</a><a href="?lang=zh-Hant" data-lang="zh-Hant">繁體</a><a href="?lang=en" data-lang="en">English</a>
+    </nav>
+  </header>
+
+  <ol class="steps">
+    <li>
+      <h2 data-t="s1">选择传感器软件</h2>
+      <div class="choices" role="radiogroup">
+        <label class="choice"><input type="radio" name="program" value="lhm" checked>
+          <strong>LibreHardwareMonitor</strong><span data-t="lhm">免费开源，没有时长限制。没有游戏帧率。</span></label>
+        <label class="choice"><input type="radio" name="program" value="hwinfo">
+          <strong>HWiNFO64</strong><span data-t="hwinfo">传感器最多，还有游戏帧率；免费版的远程连接约 12 小时断开一次。</span></label>
+      </div>
+      <p class="muted" data-t="s1note" style="margin-top:10px">已经装好的会直接沿用，不会重复安装。</p>
+    </li>
+    <li>
+      <h2 data-t="s2">以管理员身份打开 PowerShell</h2>
+      <p data-t="s2body">按 <kbd>Win</kbd> + <kbd>X</kbd>，选择「终端(管理员)」或「Windows PowerShell(管理员)」，在弹出的提示里点「是」。</p>
+    </li>
+    <li>
+      <h2 data-t="s3">复制命令，粘贴进去，按回车</h2>
+      <div class="command">
+        <code id="command"></code>
+        <button type="button" id="copy" data-t="copy">复制</button>
+      </div>
+      <p class="muted" data-t="s3note" style="margin-top:10px">在 PowerShell 窗口里单击右键即可粘贴。</p>
+    </li>
+    <li>
+      <h2 data-t="s4">回到 HW Dance</h2>
+      <p data-t="s4body">在设置引导里点「已运行，连接电脑」，HW Dance 会自动在局域网里找到这台电脑。两台设备需要在同一个网络。</p>
+    </li>
+  </ol>
+
+  <section class="card">
+    <h2 data-t="whatTitle">这个命令会做什么</h2>
+    <ul>
+      <li data-t="what1">没装时从官方 GitHub 发布页（LibreHardwareMonitor、PawnIO 驱动）或 winget（HWiNFO64）下载安装，并核对 GitHub 公布的 SHA-256。</li>
+      <li data-t="what2">打开它的传感器服务：LibreHardwareMonitor 的网页服务（端口 8085），或 HWiNFO64 的远程传感器服务器（端口 27007）。</li>
+      <li data-t="what3">设为登录后以管理员身份在托盘启动。</li>
+      <li data-t="what4">在 Windows 防火墙中只放行这个端口，只允许本地网段和 Tailscale 访问，只在专用网络生效；如果当前网络被当作公用网络，会先问你是否改成专用网络。</li>
+    </ul>
+    <p class="muted" style="margin-top:10px" data-t="whatNote">不会改其他设置，不会上传任何数据，也不会把端口开放到互联网。可以随时重复运行。</p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="safeTitle">安全提示</h2>
+    <ul>
+      <li data-t="safe1">这两个传感器服务都没有密码，只能在家里或公司的局域网内使用。不要在路由器上做端口映射；在外面查看请用 Tailscale。</li>
+      <li data-t="safe2">运行前可以先看看脚本内容：<a href="setup.ps1">setup.ps1</a>（<a href="https://github.com/RickeyRen/hw-dance/blob/main/setup.ps1">GitHub</a>）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 data-t="undoTitle">撤销</h2>
+    <ul>
+      <li data-t="undo1">在「任务计划程序」里删除名为 LibreHardwareMonitor 或「HWiNFO64 (HW Dance)」的任务。</li>
+      <li data-t="undo2">在「高级安全 Windows Defender 防火墙 › 入站规则」里删除以「HW Dance -」开头的规则。</li>
+      <li data-t="undo3">程序本身可以像普通软件一样卸载或删除。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span data-t="manual">不想用命令？HW Dance 的设置引导里有逐步的手动说明。</span>
+    · <a href="support.html" data-t="support">技术支持</a>
+  </footer>
+</main>
+
+<script>
+const SCRIPT = 'https://rickeyren.github.io/hw-dance/setup.ps1';
+const copy = {
+  'zh-Hans': {
+    title: '把这台电脑连到 HW Dance',
+    lead: '在这台 Windows 电脑上运行一行命令，约 1 分钟，Mac、iPhone 和 iPad 上的 HW Dance 就能读到它的全部传感器。',
+    s1: '选择传感器软件', lhm: '免费开源，没有时长限制。没有游戏帧率。',
+    hwinfo: '传感器最多，还有游戏帧率；免费版的远程连接约 12 小时断开一次。',
+    s1note: '已经装好的会直接沿用，不会重复安装。',
+    s2: '以管理员身份打开 PowerShell',
+    s2body: '按 <kbd>Win</kbd> + <kbd>X</kbd>，选择「终端(管理员)」或「Windows PowerShell(管理员)」，在弹出的提示里点「是」。',
+    s3: '复制命令，粘贴进去，按回车', copy: '复制', copied: '已复制',
+    s3note: '在 PowerShell 窗口里单击右键即可粘贴。',
+    s4: '回到 HW Dance', s4body: '在设置引导里点「已运行，连接电脑」，HW Dance 会自动在局域网里找到这台电脑。两台设备需要在同一个网络。',
+    whatTitle: '这个命令会做什么',
+    what1: '没装时从官方 GitHub 发布页（LibreHardwareMonitor、PawnIO 驱动）或 winget（HWiNFO64）下载安装，并核对 GitHub 公布的 SHA-256。',
+    what2: '打开它的传感器服务：LibreHardwareMonitor 的网页服务（端口 8085），或 HWiNFO64 的远程传感器服务器（端口 27007）。',
+    what3: '设为登录后以管理员身份在托盘启动。',
+    what4: '在 Windows 防火墙中只放行这个端口，只允许本地网段和 Tailscale 访问，只在专用网络生效；如果当前网络被当作公用网络，会先问你是否改成专用网络。',
+    whatNote: '不会改其他设置，不会上传任何数据，也不会把端口开放到互联网。可以随时重复运行。',
+    safeTitle: '安全提示',
+    safe1: '这两个传感器服务都没有密码，只能在家里或公司的局域网内使用。不要在路由器上做端口映射；在外面查看请用 Tailscale。',
+    safe2: '运行前可以先看看脚本内容：<a href="setup.ps1">setup.ps1</a>（<a href="https://github.com/RickeyRen/hw-dance/blob/main/setup.ps1">GitHub</a>）。',
+    undoTitle: '撤销',
+    undo1: '在「任务计划程序」里删除名为 LibreHardwareMonitor 或「HWiNFO64 (HW Dance)」的任务。',
+    undo2: '在「高级安全 Windows Defender 防火墙 › 入站规则」里删除以「HW Dance -」开头的规则。',
+    undo3: '程序本身可以像普通软件一样卸载或删除。',
+    manual: '不想用命令？HW Dance 的设置引导里有逐步的手动说明。', support: '技术支持',
+    pageTitle: 'HW Dance · 连接这台电脑'
+  },
+  'zh-Hant': {
+    title: '把這台電腦連到 HW Dance',
+    lead: '在這台 Windows 電腦上執行一行指令，約 1 分鐘，Mac、iPhone 和 iPad 上的 HW Dance 就能讀到它的全部感測器。',
+    s1: '選擇感測器軟體', lhm: '免費開源，沒有時長限制。沒有遊戲幀率。',
+    hwinfo: '感測器最多，還有遊戲幀率；免費版的遠端連線約 12 小時中斷一次。',
+    s1note: '已經裝好的會直接沿用，不會重複安裝。',
+    s2: '以系統管理員身分開啟 PowerShell',
+    s2body: '按 <kbd>Win</kbd> + <kbd>X</kbd>，選擇「終端機(系統管理員)」或「Windows PowerShell(系統管理員)」，在彈出的提示裡點「是」。',
+    s3: '複製指令，貼上，按 Enter', copy: '複製', copied: '已複製',
+    s3note: '在 PowerShell 視窗裡按一下右鍵即可貼上。',
+    s4: '回到 HW Dance', s4body: '在設定引導裡點「已執行，連接電腦」，HW Dance 會自動在區域網路裡找到這台電腦。兩台裝置需要在同一個網路。',
+    whatTitle: '這個指令會做什麼',
+    what1: '沒裝時從官方 GitHub 發布頁（LibreHardwareMonitor、PawnIO 驅動程式）或 winget（HWiNFO64）下載安裝，並核對 GitHub 公布的 SHA-256。',
+    what2: '開啟它的感測器服務：LibreHardwareMonitor 的網頁服務（連接埠 8085），或 HWiNFO64 的遠端感測器伺服器（連接埠 27007）。',
+    what3: '設為登入後以系統管理員身分在系統匣啟動。',
+    what4: '在 Windows 防火牆中只放行這個連接埠，只允許本地網段和 Tailscale 存取，只在私人網路生效；如果目前網路被當作公用網路，會先問你是否改成私人網路。',
+    whatNote: '不會改其他設定，不會上傳任何資料，也不會把連接埠開放到網際網路。可以隨時重複執行。',
+    safeTitle: '安全提示',
+    safe1: '這兩個感測器服務都沒有密碼，只能在家裡或公司的區域網路內使用。不要在路由器上做連接埠轉送；在外面查看請用 Tailscale。',
+    safe2: '執行前可以先看看指令碼內容：<a href="setup.ps1">setup.ps1</a>（<a href="https://github.com/RickeyRen/hw-dance/blob/main/setup.ps1">GitHub</a>）。',
+    undoTitle: '復原',
+    undo1: '在「工作排程器」裡刪除名為 LibreHardwareMonitor 或「HWiNFO64 (HW Dance)」的工作。',
+    undo2: '在「具有進階安全性的 Windows Defender 防火牆 › 輸入規則」裡刪除以「HW Dance -」開頭的規則。',
+    undo3: '程式本身可以像一般軟體一樣解除安裝或刪除。',
+    manual: '不想用指令？HW Dance 的設定引導裡有逐步的手動說明。', support: '技術支援',
+    pageTitle: 'HW Dance · 連接這台電腦'
+  },
+  'en': {
+    title: 'Connect this PC to HW Dance',
+    lead: 'Run one command on this Windows PC. In about a minute, HW Dance on your Mac, iPhone and iPad can read all of its sensors.',
+    s1: 'Choose the sensor program', lhm: 'Free and open source, no time limit. No game frame rates.',
+    hwinfo: 'The most sensors, plus game frame rates. The free version ends remote sessions after about 12 hours.',
+    s1note: 'If it is already installed, the command uses it as is.',
+    s2: 'Open PowerShell as administrator',
+    s2body: 'Press <kbd>Win</kbd> + <kbd>X</kbd>, choose Terminal (Admin) or Windows PowerShell (Admin), and choose Yes when Windows asks.',
+    s3: 'Copy the command, paste it, press Enter', copy: 'Copy', copied: 'Copied',
+    s3note: 'Right-click in the PowerShell window to paste.',
+    s4: 'Go back to HW Dance', s4body: 'In setup, tap I Ran It — Connect. HW Dance finds this PC on your network. Both devices need to be on the same network.',
+    whatTitle: 'What the command does',
+    what1: 'If the program is missing, installs it from the official GitHub release (LibreHardwareMonitor and its PawnIO driver) or winget (HWiNFO64), checking the SHA-256 GitHub publishes.',
+    what2: 'Turns on its sensor server: LibreHardwareMonitor’s web server (port 8085) or HWiNFO64’s remote sensor server (port 27007).',
+    what3: 'Starts it at sign-in, as administrator, in the tray.',
+    what4: 'Allows only that port in Windows Firewall, only from your local subnet and Tailscale, only on private networks. If Windows treats your network as public, it asks before making it private.',
+    whatNote: 'It changes nothing else, uploads nothing, and never opens a port to the internet. You can run it again at any time.',
+    safeTitle: 'Safety',
+    safe1: 'Neither sensor server has a password, so keep them on your home or office network. Never forward the port on your router; use Tailscale to check in from elsewhere.',
+    safe2: 'Read the script before you run it: <a href="setup.ps1">setup.ps1</a> (<a href="https://github.com/RickeyRen/hw-dance/blob/main/setup.ps1">GitHub</a>).',
+    undoTitle: 'Undo',
+    undo1: 'In Task Scheduler, delete the task named LibreHardwareMonitor or “HWiNFO64 (HW Dance)”.',
+    undo2: 'In Windows Defender Firewall with Advanced Security › Inbound Rules, delete the rules that start with “HW Dance -”.',
+    undo3: 'Uninstall or delete the program itself like any other app.',
+    manual: 'Prefer not to run a command? HW Dance’s setup guide has step-by-step manual instructions.', support: 'Support',
+    pageTitle: 'HW Dance · Connect this PC'
+  }
+};
+
+function pickLanguage() {
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (copy[asked]) return asked;
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    const lower = l.toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)/.test(lower)) return 'zh-Hant';
+    if (lower.startsWith('zh')) return 'zh-Hans';
+    if (lower.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+const lang = pickLanguage();
+const t = copy[lang];
+document.documentElement.lang = lang;
+document.title = t.pageTitle;
+document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (v) el.innerHTML = v; });
+document.querySelectorAll('.lang a').forEach(a => a.classList.toggle('on', a.dataset.lang === lang));
+
+const commandEl = document.getElementById('command');
+function command(program) {
+  return `$env:HWDANCE_PROGRAM='${program}'; iex ((New-Object IO.StreamReader((iwr -UseBasicParsing ${SCRIPT}).RawContentStream)).ReadToEnd())`;
+}
+function update() {
+  const program = document.querySelector('input[name=program]:checked').value;
+  commandEl.textContent = command(program);
+}
+const initial = new URLSearchParams(location.search).get('program');
+if (initial === 'hwinfo' || initial === 'lhm') document.querySelector(`input[value=${initial}]`).checked = true;
+document.querySelectorAll('input[name=program]').forEach(i => i.addEventListener('change', update));
+update();
+
+const button = document.getElementById('copy');
+button.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(commandEl.textContent); }
+  catch { const r = document.createRange(); r.selectNodeContents(commandEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+  button.textContent = t.copied; button.classList.add('copied');
+  setTimeout(() => { button.textContent = t.copy; button.classList.remove('copied'); }, 2000);
+});
+</script>
+</body>
+</html>
